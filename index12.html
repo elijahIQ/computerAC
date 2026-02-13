@@ -1,0 +1,3150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-adsense-account" content="ca-pub-9286491122603741">
+<title>Database Try-Out Questions</title>
+
+<style>
+body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; }
+header { background: #003366; padding: 15px; color: white; text-align: center; font-size: 24px; font-weight: bold; }
+.container { width: 95%; max-width: 900px; margin: 20px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #ccc; }
+.question-box { padding: 15px; background: #eef3fa; border-left: 5px solid #003366; border-radius: 6px; margin-bottom: 20px; }
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; }
+button { padding: 12px 20px; background: #003366; color: white; border: none; font-size: 16px; border-radius: 6px; cursor: pointer; }
+button:hover { background: #0055aa; }
+#submitAnswer { width: 100%; margin-top: 25px; background: #008800; }
+#timer { background: #222; color: #fff; text-align: center; padding: 10px; font-size: 20px; margin-bottom: 15px; }
+.correct-answer { color: green; font-weight: bold; }
+.incorrect-answer { color: red; font-weight: bold; }
+#result { display: none; padding: 20px; background: #d8ffd8; border-left: 5px solid #009933; border-radius: 8px; margin-top: 20px; font-size: 20px; }
+</style>
+</head>
+
+<body>
+
+<header>Statistical Modeling Try-Out Questions</header>
+
+<div class="container">
+
+    <div class="setup">
+        <input type="number" id="numQuestions" placeholder="Number of Questions">
+        <input type="number" id="timeLimit" placeholder="Time (minutes)">
+        <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <div id="timer"></div>
+
+    <div id="questionContainer"></div>
+
+    <div class="nav-buttons">
+        <button onclick="prevQuestion()">Previous</button>
+        <button onclick="nextQuestion()">Next</button>
+    </div>
+
+    <button id="submitAnswer" onclick="submitCurrentAnswer()">Submit Answer</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+// Original questions
+const questionsOriginal = [
+  {
+    q: "What is computer architecture?",
+    o: [
+      "The study of computer software",
+      "The design and structure of a computer system",
+      "The development of computer hardware",
+      "The testing of computer systems"
+    ],
+    a: 1
+  },
+  {
+    q: "What is the main goal of computer architecture?",
+    o: [
+      "To design computers that are fast and efficient",
+      "To design computers that are easy to use",
+      "To design computers that are inexpensive",
+      "To design computers that meet the needs of a particular market and applications"
+    ],
+    a: 3
+  },
+  {
+    q: "What are the four essential functional units of computers?",
+    o: [
+      "Input, Output, Processing, Memory",
+      "Input, Output, Processing, Storage",
+      "Input, Output, CPU, Memory",
+      "Input, Output, Processing, Control"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the input unit?",
+    o: [
+      "To process data",
+      "To store data",
+      "To communicate results to the user",
+      "To allow users to enter data and program instructions"
+    ],
+    a: 3
+  },
+  {
+    q: "What is the purpose of the output unit?",
+    o: [
+      "To process data",
+      "To store data",
+      "To communicate results to the user",
+      "To allow users to enter data and program instructions"
+    ],
+    a: 2
+  },
+  {
+    q: "What are the two parts of the processing unit?",
+    o: ["ALU and CU", "CPU and Memory", "Input and Output", "Storage and Processing"],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the Arithmetic Logic Unit (ALU)?",
+    o: [
+      "To perform arithmetic and logic operations",
+      "To control the flow of data",
+      "To store data",
+      "To communicate results to the user"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the Control Unit (CU)?",
+    o: [
+      "To perform arithmetic and logic operations",
+      "To control the flow of data",
+      "To store data",
+      "To communicate results to the user"
+    ],
+    a: 1
+  },
+  {
+    q: "What is the purpose of the memory unit?",
+    o: [
+      "To process data",
+      "To store data and program instructions",
+      "To communicate results to the user",
+      "To allow users to enter data and program instructions"
+    ],
+    a: 1
+  },
+  {
+    q: "What is the difference between primary and secondary memory?",
+    o: [
+      "Primary memory is faster and more expensive than secondary memory",
+      "Primary memory is slower and less expensive than secondary memory",
+      "Primary memory is used for storing data and program instructions, while secondary memory is used for storing results",
+      "Primary memory is used for storing results, while secondary memory is used for storing data and program instructions"
+    ],
+    a: 0
+  },
+  {
+    q: "What is computer organization?",
+    o: [
+      "The design and structure of a computer system",
+      "The study of computer software",
+      "The development of computer hardware",
+      "The operational units and their interconnections that implement the architecture specification"
+    ],
+    a: 3
+  },
+  {
+    q: "What is the instruction set architecture (ISA)?",
+    o: [
+      "A set of instructions that a computer can execute",
+      "A set of instructions that a computer cannot execute",
+      "A set of instructions that are used to design a computer",
+      "A set of instructions that are used to test a computer"
+    ],
+    a: 0
+  },
+  {
+    q: "What is pipelining?",
+    o: [
+      "A technique used to improve the performance of a computer",
+      "A technique used to reduce the power consumption of a computer",
+      "A technique used to increase the storage capacity of a computer",
+      "A technique used to improve the security of a computer"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the bus structure?",
+    o: [
+      "To connect the CPU, memory, and I/O devices",
+      "To connect the CPU and memory",
+      "To connect the CPU and I/O devices",
+      "To connect the memory and I/O devices"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the address bus?",
+    o: [
+      "A bus that carries addresses from the CPU to memory",
+      "A bus that carries data from the CPU to memory",
+      "A bus that carries control signals from the CPU to memory",
+      "A bus that carries data from memory to the CPU"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the data bus?",
+    o: [
+      "A bus that carries addresses from the CPU to memory",
+      "A bus that carries data from the CPU to memory",
+      "A bus that carries control signals from the CPU to memory",
+      "A bus that carries data from memory to the CPU"
+    ],
+    a: 1
+  },
+  {
+    q: "What is the control bus?",
+    o: [
+      "A bus that carries addresses from the CPU to memory",
+      "A bus that carries data from the CPU to memory",
+      "A bus that carries control signals from the CPU to memory",
+      "A bus that carries data from memory to the CPU"
+    ],
+    a: 2
+  },
+  {
+    q: "What is the purpose of the control unit?",
+    o: [
+      "To control the flow of data",
+      "To perform arithmetic and logic operations",
+      "To store data",
+      "To communicate results to the user"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the ALU?",
+    o: [
+      "To perform arithmetic and logic operations",
+      "To control the flow of data",
+      "To store data",
+      "To communicate results to the user"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the registers?",
+    o: ["To store data", "To perform arithmetic and logic operations", "To control data flow", "To communicate results"],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the cache memory?",
+    o: [
+      "To store frequently used data",
+      "To store infrequently used data",
+      "To store data being processed",
+      "To store data not being processed"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of virtual memory?",
+    o: [
+      "To increase the storage capacity of the computer",
+      "To improve the performance of the computer",
+      "To provide a larger address space than physical memory",
+      "To reduce the cost of the computer"
+    ],
+    a: 2
+  },
+  {
+    q: "What is the purpose of the input/output (I/O) devices?",
+    o: [
+      "To communicate with the user",
+      "To store data",
+      "To process data",
+      "To control the flow of data"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the address bus?",
+    o: [
+      "To carry addresses from the CPU to memory",
+      "To carry data from the CPU to memory",
+      "To carry control signals from the CPU to memory",
+      "To carry data from memory to the CPU"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the data bus?",
+    o: [
+      "To carry data from the CPU to memory",
+      "To carry addresses from the CPU to memory",
+      "To carry control signals from the CPU to memory",
+      "To carry data from memory to the CPU"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the control bus?",
+    o: [
+      "To carry control signals from the CPU to memory",
+      "To carry addresses from the CPU to memory",
+      "To carry data from the CPU to memory",
+      "To carry data from memory to the CPU"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the registers?",
+    o: [
+      "To store data",
+      "To perform arithmetic and logic operations",
+      "To control the flow of data",
+      "To communicate results to the user"
+    ],
+    a: 0
+  },
+
+  /* --- SECOND SET (Instruction-related questions) --- */
+
+  {
+    q: "What is the purpose of the MOV instruction?",
+    o: [
+      "To add two numbers together",
+      "To copy data from one location to another",
+      "To compare two numbers",
+      "To jump to a designated address"
+    ],
+    a: 1
+  },
+  {
+    q: "What is the purpose of the ADD instruction?",
+    o: [
+      "To add two numbers together",
+      "To subtract two numbers",
+      "To multiply two numbers",
+      "To divide two numbers"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the COMPARE instruction?",
+    o: [
+      "To compare two numbers",
+      "To add two numbers together",
+      "To subtract two numbers",
+      "To jump to a designated address"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the IN instruction?",
+    o: [
+      "To input information from a device",
+      "To output information to a device",
+      "To load information from memory",
+      "To store information in memory"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the JUMP instruction?",
+    o: [
+      "To jump to a designated address",
+      "To compare two numbers",
+      "To add two numbers together",
+      "To load information from memory"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the LOAD instruction?",
+    o: [
+      "To load information from memory",
+      "To store information in memory",
+      "To input information from a device",
+      "To output information to a device"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the OUT instruction?",
+    o: [
+      "To output information to a device",
+      "To input information from a device",
+      "To load information from memory",
+      "To store information in memory"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the STORE instruction?",
+    o: [
+      "To store information in memory",
+      "To load information from memory",
+      "To input information from a device",
+      "To output information to a device"
+    ],
+    a: 0
+  },
+  {
+    q: "What is a transistor?",
+    o: [
+      "A device that amplifies electrical signals",
+      "A device that switches electrical signals on and off",
+      "A device that stores electrical energy",
+      "A device that converts electrical energy to mechanical energy"
+    ],
+    a: 1
+  },
+  {
+    q: "What is the purpose of the clock signal in a microprocessor?",
+    o: [
+      "To synchronize the execution of instructions",
+      "To control the flow of data",
+      "To store data in memory",
+      "To input data from a device"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the program counter?",
+    o: [
+      "To keep track of the current instruction being executed",
+      "To store data in memory",
+      "To input data from a device",
+      "To output data to a device"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the instruction decoder?",
+    o: [
+      "To decode instructions and generate control signals",
+      "To execute instructions",
+      "To store data in memory",
+      "To input data from a device"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the fetch-execute cycle?",
+    o: [
+      "The process of fetching instructions from memory and executing them",
+      "The process of storing data in memory",
+      "The process of inputting data from a device",
+      "The process of outputting data to a device"
+    ],
+    a: 0
+  },
+  {
+    q: "What is branching?",
+    o: [
+      "The process of jumping to a designated address",
+      "The process of comparing two numbers",
+      "The process of adding two numbers together",
+      "The process of loading information from memory"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the difference between computer architecture and computer organization?",
+    o: [
+      "Computer architecture refers to the design of the computer system, while computer organization refers to the implementation of the design",
+      "Computer architecture refers to the implementation of the design, while computer organization refers to the design of the computer system",
+      "Computer architecture refers to the hardware components of the system, while computer organization refers to software",
+      "Computer architecture refers to software, while computer organization refers to hardware"
+    ],
+    a: 0
+  },
+  {
+    q: "What is Von-Neumann Architecture?",
+    o: [
+      "A type of architecture that uses a single bus for data and instructions",
+      "A type that uses separate buses for data and instructions",
+      "A type that uses a single memory for data and instructions",
+      "A type that uses separate memories for data and instructions"
+    ],
+    a: 0
+  },
+  {
+    q: "What is Harvard Architecture?",
+    o: [
+      "A type of architecture that uses separate buses for data and instructions",
+      "A type that uses a single bus for data and instructions",
+      "A type that uses separate memories for data and instructions",
+      "A type that uses a single memory for data and instructions"
+    ],
+    a: 0
+  },
+  {
+    q: "What is Instruction Set Architecture (ISA)?",
+    o: [
+      "A set of instructions a computer can execute",
+      "A set of instructions a computer cannot execute",
+      "A set of instructions used to design a computer",
+      "A set of instructions used to test a computer"
+    ],
+    a: 0
+  },
+  {
+    q: "What is Micro-architecture?",
+    o: [
+      "The implementation of the instruction set architecture",
+      "The design of the computer system",
+      "The hardware components of the computer system",
+      "The software components of the computer system"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the Arithmetic Logic Unit (ALU)?",
+    o: [
+      "To perform arithmetic and logical operations",
+      "To store data in memory",
+      "To input data from a device",
+      "To output data to a device"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the register file?",
+    o: [
+      "To store data temporarily",
+      "To perform arithmetic operations",
+      "To input data",
+      "To output data"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the memory unit?",
+    o: [
+      "To store data and program instructions",
+      "To perform arithmetic and logic operations",
+      "To input data from a device",
+      "To output data to a device"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the input/output (I/O) devices?",
+    o: [
+      "To input data from a device",
+      "To output data to a device",
+      "To store data in memory",
+      "To perform arithmetic operations"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the bus structure?",
+    o: [
+      "To connect the CPU, memory, and I/O devices",
+      "To connect the CPU and memory",
+      "To connect the CPU and I/O devices",
+      "To connect memory and I/O devices"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the address bus?",
+    o: [
+      "To carry addresses from the CPU to memory",
+      "To carry data from the CPU to memory",
+      "To carry control signals from the CPU to memory",
+      "To carry data from memory to the CPU"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the data bus?",
+    o: [
+      "To carry data from the CPU to memory",
+      "To carry addresses from the CPU to memory",
+      "To carry control signals from the CPU",
+      "To carry data from memory to the CPU"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the control bus?",
+    o: [
+      "To carry control signals from the CPU to memory",
+      "To carry addresses from the CPU to memory",
+      "To carry data from the CPU to memory",
+      "To carry data from memory to the CPU"
+    ],
+    a: 0
+  },
+  {
+    q: "What is the purpose of the clock signal?",
+    o: [
+      "To synchronize the execution of instructions",
+      "To control the flow of data",
+      "To store data in memory",
+      "To input data from a device"
+    ],
+    a: 0
+  },
+  {
+    "q": "What is a processor's instruction set?",
+    "o": [
+      "The collection of different instructions the processor can execute",
+      "The memory size of the processor",
+      "The speed of the processor",
+      "The number of registers in the CPU"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What does the operation code (opcode) specify?",
+    "o": [
+      "The operation to be performed",
+      "The memory address of data",
+      "The register number",
+      "The next instruction location"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which element tells the processor where to fetch the next instruction?",
+    "o": [
+      "Next instruction reference",
+      "Source operand reference",
+      "Result operand reference",
+      "Immediate value"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Source operands are:",
+    "o": [
+      "Inputs used for an operation",
+      "Final stored results",
+      "Control signals",
+      "Only memory addresses"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Immediate operands are:",
+    "o": [
+      "Values contained directly in the instruction",
+      "Values stored in memory only",
+      "Values stored in I/O devices",
+      "Values stored in cache"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Machine instructions are represented internally as:",
+    "o": [
+      "Sequences of bits",
+      "High-level language statements",
+      "Decimal numbers",
+      "Text characters"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is a mnemonic?",
+    "o": [
+      "A symbolic abbreviation for an opcode",
+      "A memory location",
+      "A binary register",
+      "An addressing mode"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which instruction loads data from memory?",
+    "o": [
+      "LOAD",
+      "ADD",
+      "SUB",
+      "DIV"
+    ],
+    "a": 0
+  },
+  {
+    "q": "High-level language instructions typically:",
+    "o": [
+      "Require multiple machine instructions",
+      "Match one-to-one with machine instructions",
+      "Are executed directly by hardware",
+      "Do not require translation"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which category includes arithmetic and logic instructions?",
+    "o": [
+      "Data processing",
+      "Data storage",
+      "Data movement",
+      "Control"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which instructions transfer programs and data into memory?",
+    "o": [
+      "I/O instructions",
+      "Arithmetic instructions",
+      "Logic instructions",
+      "Branch instructions"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Branch instructions are used to:",
+    "o": [
+      "Change the sequence of execution",
+      "Add numbers",
+      "Store data",
+      "Shift bits"
+    ],
+    "a": 0
+  },
+  {
+    "q": "A maximum of how many addresses might an instruction contain?",
+    "o": [
+      "Four",
+      "One",
+      "Two",
+      "Three"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In most architectures, the next instruction address is:",
+    "o": [
+      "Implicitly obtained from the program counter",
+      "Always explicitly stated",
+      "Stored in memory location 0",
+      "Stored in cache only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "A three-address instruction specifies:",
+    "o": [
+      "Two source operands and one destination",
+      "One source operand only",
+      "Three destination operands",
+      "Only register numbers"
+    ],
+    "a": 0
+  },
+  {
+    "q": "One-address instructions typically use which register?",
+    "o": [
+      "Accumulator",
+      "Stack Pointer",
+      "Program Counter",
+      "Index Register"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Zero-address instructions are commonly associated with:",
+    "o": [
+      "Stack organization",
+      "Register-only systems",
+      "Memory-only systems",
+      "Virtual machines"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Packed decimal represents each digit using:",
+    "o": [
+      "4 bits",
+      "8 bits",
+      "2 bits",
+      "16 bits"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The decimal digit 9 in packed decimal is represented as:",
+    "o": [
+      "1001",
+      "1111",
+      "0001",
+      "1010"
+    ],
+    "a": 0
+  },
+  {
+    "q": "ASCII characters are represented using:",
+    "o": [
+      "7-bit patterns",
+      "4-bit patterns",
+      "16-bit patterns",
+      "32-bit patterns"
+    ],
+    "a": 0
+  },
+  {
+    "q": "EBCDIC is primarily used on:",
+    "o": [
+      "IBM mainframes",
+      "ARM processors",
+      "Mobile devices",
+      "Embedded chips"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Logical data treats each bit as:",
+    "o": [
+      "A separate Boolean value",
+      "A decimal digit",
+      "A memory address",
+      "A character code"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Binary floating-point numbers are limited by:",
+    "o": [
+      "Magnitude and precision",
+      "Color and format",
+      "Character length",
+      "Stack size"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The x86 architecture uses which byte ordering?",
+    "o": [
+      "Little-endian",
+      "Big-endian",
+      "Middle-endian",
+      "Reverse-endian"
+    ],
+    "a": 0
+  },
+  {
+    "q": "A byte in x86 architecture consists of:",
+    "o": [
+      "8 bits",
+      "4 bits",
+      "16 bits",
+      "32 bits"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Arithmetic instructions operate primarily on:",
+    "o": [
+      "Processor registers",
+      "Only memory",
+      "I/O devices",
+      "Network ports"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Test instructions are used to:",
+    "o": [
+      "Examine the value of data or status",
+      "Store numbers permanently",
+      "Multiply two values",
+      "Transfer files"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The accumulator is mainly used in:",
+    "o": [
+      "One-address instruction systems",
+      "Three-address instruction systems",
+      "Zero-address systems only",
+      "Virtual memory systems"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Data movement instructions include:",
+    "o": [
+      "I/O instructions",
+      "Branch instructions",
+      "Multiply instructions",
+      "Divide instructions"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Instruction set design affects:",
+    "o": [
+      "Processor implementation and programmer control",
+      "Monitor screen size",
+      "Keyboard layout",
+      "Printer speed"
+    ],
+    "a": 0
+  },
+ {
+    "q": "Which of the following is a Data Transfer instruction in x86 architecture?",
+    "o": ["MOV", "ADD", "AND", "JMP"],
+    "a": 0
+  },
+  {
+    "q": "Which operation is primarily responsible for updating condition flags such as Zero and Carry?",
+    "o": ["Arithmetic operations", "Data transfer operations", "System control operations", "I/O operations"],
+    "a": 0
+  },
+  {
+    "q": "Which of the following are Logical operations?\nI. AND\nII. OR\nIII. XOR",
+    "o": ["I, II and III", "I and II only", "II and III only", "I only"],
+    "a": 0
+  },
+  {
+    "q": "In ARM architecture, memory can only be accessed using:",
+    "o": ["Load and Store instructions", "Arithmetic instructions", "Branch instructions", "Logical instructions"],
+    "a": 0
+  },
+  {
+    "q": "Which instruction is used to change the sequence of execution in a program?",
+    "o": ["Branch/Jump instruction", "MOV instruction", "AND instruction", "PUSH instruction"],
+    "a": 0
+  },
+  {
+    "q": "Which of the following are uses of Transfer of Control instructions?\nI. Loops\nII. Decision making\nIII. Procedure calls",
+    "o": ["I, II and III", "I and II only", "II only", "III only"],
+    "a": 0
+  },
+  {
+    "q": "Which instruction places data onto the stack?",
+    "o": ["PUSH", "POP", "JMP", "NEG"],
+    "a": 0
+  },
+  {
+    "q": "What is the main difference between Logical shift and Arithmetic shift?",
+    "o": ["Arithmetic shift preserves the sign bit", "Logical shift preserves the sign bit", "Logical shift rotates bits", "Arithmetic shift clears all bits"],
+    "a": 0
+  },
+  {
+    "q": "Which of the following describes SIMD?",
+    "o": ["Single Instruction, Multiple Data", "Single Input, Multiple Devices", "System Integrated Memory Design", "Sequential Instruction Memory Data"],
+    "a": 0
+  },
+  {
+    "q": "Which company introduced MMX technology?",
+    "o": ["Intel", "ARM Ltd.", "IBM", "Microsoft"],
+    "a": 0
+  },
+  {
+    "q": "Which of the following are characteristics of ARM architecture?\nI. RISC-based design\nII. Conditional execution of most instructions\nIII. Memory access only through load/store",
+    "o": ["I, II and III", "I and II only", "II and III only", "I only"],
+    "a": 0
+  },
+  {
+    "q": "Which method is the most flexible for storing return addresses in procedure calls?",
+    "o": ["Stack", "Register only", "Start of procedure", "Condition flag register"],
+    "a": 0
+  },
+  {
+    "q": "Which of the following is an advantage of big-endian style?",
+    "o": [
+      "Character-string sorting is faster for integer-aligned strings",
+      "Higher-precision arithmetic is easier",
+      "Least significant byte stored first",
+      "Requires fewer memory references"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which statement favors little-endian style?",
+    "o": [
+      "Higher-precision arithmetic is easier to perform",
+      "Most significant byte stored first",
+      "Character strings compared slower",
+      "Requires addition for address conversion"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In big-endian format, the most significant byte is stored:",
+    "o": [
+      "At the lowest memory address",
+      "At the highest memory address",
+      "In the middle of memory",
+      "In the stack register"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which processor supports both big-endian and little-endian modes?",
+    "o": [
+      "PowerPC",
+      "ARM Cortex-M",
+      "Intel 8086",
+      "Pentium II"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In immediate addressing, the operand is:",
+    "o": [
+      "Contained within the instruction itself",
+      "Located in memory address A",
+      "Stored in a register",
+      "Found using indirect reference"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which addressing mode requires no memory reference to fetch the operand?",
+    "o": [
+      "Immediate addressing",
+      "Indirect addressing",
+      "Direct addressing",
+      "Register indirect addressing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Direct addressing calculates the effective address as:",
+    "o": [
+      "EA = A",
+      "EA = (A)",
+      "EA = R",
+      "EA = A + (R)"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Indirect addressing determines the effective address using:",
+    "o": [
+      "EA = (A)",
+      "EA = A",
+      "EA = R",
+      "EA = A + R"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which addressing mode uses EA = R?",
+    "o": [
+      "Register addressing",
+      "Direct addressing",
+      "Stack addressing",
+      "Indirect addressing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Register indirect addressing computes effective address as:",
+    "o": [
+      "EA = (R)",
+      "EA = R",
+      "EA = A",
+      "EA = A + R"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Displacement addressing calculates EA as:",
+    "o": [
+      "EA = A + (R)",
+      "EA = (A)",
+      "EA = R",
+      "EA = A"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Relative addressing uses which register implicitly?",
+    "o": [
+      "Program Counter (PC)",
+      "Stack Pointer",
+      "Index Register",
+      "Base Register"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which addressing mode is commonly used for implementing segmentation?",
+    "o": [
+      "Base-register addressing",
+      "Immediate addressing",
+      "Stack addressing",
+      "Direct addressing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Indexing is particularly useful for:",
+    "o": [
+      "Iterative operations over arrays",
+      "Storing constants",
+      "System control operations",
+      "Interrupt handling"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Autoindexing performs which operation automatically?\nI. Calculates EA\nII. Increments register\nIII. Decrements stack pointer",
+    "o": [
+      "I and II only",
+      "II and III only",
+      "I only",
+      "I, II and III"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Postindexing calculates EA as:",
+    "o": [
+      "EA = (A) + (R)",
+      "EA = (A + R)",
+      "EA = A",
+      "EA = R"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Preindexing calculates EA as:",
+    "o": [
+      "EA = (A + (R))",
+      "EA = (A) + (R)",
+      "EA = A",
+      "EA = R"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Stack addressing operates on:",
+    "o": [
+      "The top of the stack implicitly",
+      "Memory location A",
+      "Register R",
+      "Indirect address"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which addressing mode may require two memory references?",
+    "o": [
+      "Indirect addressing",
+      "Immediate addressing",
+      "Register addressing",
+      "Stack addressing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which addressing mode provides the largest address space?",
+    "o": [
+      "Indirect addressing",
+      "Immediate addressing",
+      "Register addressing",
+      "Stack addressing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following are displacement addressing types?\nI. Relative\nII. Base-register\nIII. Indexing",
+    "o": [
+      "I, II and III",
+      "I and II only",
+      "II and III only",
+      "III only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In little-endian format, the least significant byte is stored:",
+    "o": [
+      "At the lowest memory address",
+      "At the highest memory address",
+      "In the MSR register",
+      "In the program counter"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which addressing mode is limited by operand size?",
+    "o": [
+      "Immediate addressing",
+      "Indirect addressing",
+      "Register indirect",
+      "Displacement"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Register addressing avoids:",
+    "o": [
+      "Time-consuming memory references",
+      "Instruction decoding",
+      "Stack operations",
+      "ALU operations"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which mode uses implicit addressing?",
+    "o": [
+      "Stack addressing",
+      "Direct addressing",
+      "Indirect addressing",
+      "Displacement addressing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which addressing mode exploits locality of reference?",
+    "o": [
+      "Relative addressing",
+      "Immediate addressing",
+      "Stack addressing",
+      "Register addressing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Big-endian ordering ensures:",
+    "o": [
+      "Consistent order for integers and character strings",
+      "Faster multiplication",
+      "Shorter instruction length",
+      "Automatic autoindexing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In displacement addressing, how many address fields are typically required?",
+    "o": [
+      "Two",
+      "One",
+      "Three",
+      "Zero"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which addressing mode is best suited for recursive procedures?",
+    "o": [
+      "Stack addressing",
+      "Immediate addressing",
+      "Direct addressing",
+      "Register addressing"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which bit in multilevel indirect addressing indicates further indirection?",
+    "o": [
+      "Indirect flag (I bit)",
+      "Zero flag",
+      "Carry flag",
+      "Overflow flag"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In immediate addressing mode, the operand is:",
+    "o": [
+      "Included directly within the instruction",
+      "Stored in a memory segment",
+      "Located in a general-purpose register",
+      "Found using a base register"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following registers are 32-bit general-purpose registers in x86?\nI. EAX\nII. EBX\nIII. ECX\nIV. EDX",
+    "o": [
+      "I, II, III and IV",
+      "I and II only",
+      "II and III only",
+      "III and IV only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following are 16-bit general-purpose registers?\nI. AX\nII. BX\nIII. CX\nIV. DX",
+    "o": [
+      "I, II, III and IV",
+      "I and II only",
+      "II and III only",
+      "III only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following are 8-bit general-purpose registers?\nI. AH\nII. AL\nIII. BH\nIV. BL",
+    "o": [
+      "I, II, III and IV",
+      "I and II only",
+      "II and III only",
+      "III and IV only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In register addressing mode, the operand is:",
+    "o": [
+      "Located in a CPU register",
+      "Stored at memory address A",
+      "Computed from PC + displacement",
+      "Found using indirect memory reference"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In displacement addressing, the effective address (LA) is calculated as:",
+    "o": [
+      "LA = (SR) + A",
+      "LA = R",
+      "LA = (PC)",
+      "LA = A only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In base-register (register indirect) addressing, the effective address is:",
+    "o": [
+      "LA = R",
+      "LA = A",
+      "LA = (PC) + A",
+      "LA = (SR) + A"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In base with displacement addressing, the linear address is:",
+    "o": [
+      "LA = (SR) + (B) + A",
+      "LA = (SR) + A",
+      "LA = (PC) + A",
+      "LA = (I) × S"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Scaled index with displacement addressing calculates the effective address as:",
+    "o": [
+      "LA = (SR) + (I) × S + A",
+      "LA = (SR) + (B) + A",
+      "LA = (PC) + A",
+      "LA = A only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Base with index and displacement addressing forms the effective address by:",
+    "o": [
+      "Summing base register, index register, and displacement",
+      "Adding PC and displacement only",
+      "Using register R directly",
+      "Multiplying displacement by scale only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Relative addressing computes the effective address using:",
+    "o": [
+      "LA = (PC) + A",
+      "LA = (SR) + (B)",
+      "LA = R",
+      "LA = A"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In ARM load/store offset addressing, the memory address is formed by:",
+    "o": [
+      "Adding or subtracting an offset from the base register",
+      "Using immediate value only",
+      "Using program counter only",
+      "Using segment register only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In ARM preindex addressing:",
+    "o": [
+      "The base register is updated before memory access",
+      "The base register is updated after memory access",
+      "The PC is updated instead",
+      "No register is modified"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In ARM postindex addressing:",
+    "o": [
+      "Memory is accessed first, then the base register is updated",
+      "The base register is updated before access",
+      "The PC is decremented",
+      "No offset is used"
+    ],
+    "a": 0
+  },
+  {
+    "q": "ARM branch instructions use which addressing mode?",
+    "o": [
+      "Immediate addressing",
+      "Register indirect addressing",
+      "Scaled indexing",
+      "Base with displacement"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In ARM branch addressing, the 24-bit value is shifted left by:",
+    "o": [
+      "2 bits",
+      "1 bit",
+      "4 bits",
+      "8 bits"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which ARM shift operations may be used in scaled register addressing?\nI. Logical Shift Left\nII. Logical Shift Right\nIII. Arithmetic Shift Right\nIV. Rotate Right",
+    "o": [
+      "I, II, III and IV",
+      "I and II only",
+      "II and III only",
+      "III and IV only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In x86 instruction format, which field specifies whether an operand is in a register or memory?",
+    "o": [
+      "ModR/M byte",
+      "Opcode field",
+      "Immediate field",
+      "Prefix byte"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The SIB byte in x86 specifies:",
+    "o": [
+      "Scale, Index register, and Base register",
+      "Segment register and opcode",
+      "Immediate value",
+      "Program counter value"
+    ],
+    "a": 0
+  },
+  {
+    "q": "An instruction format must include which essential component?",
+    "o": [
+      "Opcode",
+      "Displacement field",
+      "Immediate field",
+      "Segment override"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which are advantages of variable-length instructions?\nI. Large opcode repertoire\nII. Flexible addressing\nIII. Compact encoding",
+    "o": [
+      "I, II and III",
+      "I and II only",
+      "II and III only",
+      "I only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "A disadvantage of variable-length instruction formats is:",
+    "o": [
+      "Increased processor complexity",
+      "Reduced opcode variety",
+      "Limited addressing modes",
+      "Fixed instruction size"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In ARM architecture, most instructions are:",
+    "o": [
+      "32 bits long",
+      "16 bits long",
+      "64 bits long",
+      "Variable length"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Thumb instruction set improves code density by:",
+    "o": [
+      "Using 16-bit instruction encoding",
+      "Increasing opcode length",
+      "Adding more registers",
+      "Expanding displacement fields"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Thumb-2 instruction set allows:",
+    "o": [
+      "Mixing 16-bit and 32-bit instructions",
+      "Only 16-bit instructions",
+      "Only conditional execution",
+      "Removal of branch instructions"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is Assembly Language?",
+    "o": [
+      "A symbolic representation of machine language for a specific processor",
+      "A portable high-level programming language",
+      "A type of operating system",
+      "A hardware component"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What does a compiler primarily do?",
+    "o": [
+      "Executes machine code directly",
+      "Converts source code into machine language",
+      "Combines object files into executable code",
+      "Loads programs into memory"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Executable code is:",
+    "o": [
+      "Human-readable instructions",
+      "Binary code ready to run on a computer",
+      "Source code before compilation",
+      "A macro definition"
+    ],
+    "a": 1
+  },
+  {
+    "q": "An instruction set is:",
+    "o": [
+      "A collection of machine instructions a processor understands",
+      "A set of programming guidelines",
+      "A group of macros",
+      "A debugging technique"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The linker is responsible for:",
+    "o": [
+      "Executing machine code",
+      "Translating assembly to binary",
+      "Combining object modules into executable code",
+      "Editing source code"
+    ],
+    "a": 2
+  },
+  {
+    "q": "The loader:",
+    "o": [
+      "Translates source code",
+      "Copies executable programs into memory",
+      "Defines macros",
+      "Generates object files"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Machine language consists of:",
+    "o": [
+      "English-like commands",
+      "Binary instructions executed by the processor",
+      "Macro definitions",
+      "Assembler directives"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Object code is created by:",
+    "o": [
+      "The loader only",
+      "The linker",
+      "A compiler or assembler",
+      "The operating system"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Assembly language is hardware dependent because:",
+    "o": [
+      "It works on all processors",
+      "It depends on processor architecture",
+      "It ignores registers",
+      "It is written in binary"
+    ],
+    "a": 1
+  },
+  {
+    "q": "One disadvantage of assembly language is:",
+    "o": [
+      "High portability",
+      "Easy debugging",
+      "Short development time",
+      "Longer development time"
+    ],
+    "a": 3
+  },
+  {
+    "q": "Which is an advantage of assembly language?",
+    "o": [
+      "Automatic memory management",
+      "Optimizing code for speed",
+      "Platform independence",
+      "Simple debugging"
+    ],
+    "a": 1
+  },
+  {
+    "q": "A label in assembly language is used to:",
+    "o": [
+      "Store comments",
+      "Define memory addresses symbolically",
+      "Execute macros",
+      "Replace registers"
+    ],
+    "a": 1
+  },
+  {
+    "q": "The mnemonic in assembly language represents:",
+    "o": [
+      "The address of data",
+      "A memory location",
+      "The symbolic name of an opcode",
+      "A comment"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Operands in assembly language may refer to:",
+    "o": [
+      "Registers, memory, or immediate values",
+      "Only registers",
+      "Only memory",
+      "Only constants"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In x86 assembly, comments usually begin with:",
+    "o": [
+      "#",
+      "//",
+      ";",
+      "%"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Pseudo-instructions are:",
+    "o": [
+      "Direct machine instructions",
+      "Assembler directives not translated directly into machine code",
+      "Operating system commands",
+      "Interrupt calls"
+    ],
+    "a": 1
+  },
+  {
+    "q": "The DB directive is used to:",
+    "o": [
+      "Reserve memory",
+      "Initialize memory locations",
+      "Load registers",
+      "Call interrupts"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Macros differ from subroutines because macros are expanded:",
+    "o": [
+      "At assembly time",
+      "At runtime by hardware",
+      "By the loader",
+      "During linking"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The %DEFINE directive in NASM is used for:",
+    "o": [
+      "Creating single-line macros",
+      "Declaring global variables",
+      "Defining registers",
+      "Making system calls"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The .text section in NASM contains:",
+    "o": [
+      "Uninitialized variables",
+      "Program code",
+      "Constant data only",
+      "Macro definitions"
+    ],
+    "a": 1
+  },
+  {
+    "q": "The .data section is used for:",
+    "o": [
+      "Declaring initialized data",
+      "Storing machine instructions",
+      "Declaring macros",
+      "Handling interrupts"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The .bss section is used for:",
+    "o": [
+      "Executable code",
+      "Initialized constants",
+      "Uninitialized variables",
+      "System calls"
+    ],
+    "a": 2
+  },
+  {
+    "q": "For Linux system calls in x86, the system call number is placed in:",
+    "o": [
+      "EBX",
+      "ECX",
+      "EAX",
+      "EDX"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Which register typically stores the first argument of a system call?",
+    "o": [
+      "EAX",
+      "EBX",
+      "EDI",
+      "ESP"
+    ],
+    "a": 1
+  },
+  {
+    "q": "The REP prefix repeats an instruction while:",
+    "o": [
+      "EAX is zero",
+      "ECX is not zero",
+      "ZF is set",
+      "DF is clear"
+    ],
+    "a": 1
+  },
+  {
+    "q": "A cross-assembler runs on:",
+    "o": [
+      "The same machine it assembles for",
+      "A different machine than the target system",
+      "Only embedded systems",
+      "Virtual machines only"
+    ],
+    "a": 1
+  },
+  {
+    "q": "A resident assembler runs on:",
+    "o": [
+      "A different system",
+      "The target system itself",
+      "A virtual processor",
+      "The linker"
+    ],
+    "a": 1
+  },
+  {
+    "q": "A two-pass assembler:",
+    "o": [
+      "Reads the source code twice",
+      "Translates only once",
+      "Ignores labels",
+      "Does not use a symbol table"
+    ],
+    "a": 0
+  },
+  {
+    "q": "During the first pass of a two-pass assembler, the assembler:",
+    "o": [
+      "Generates final machine code",
+      "Constructs the symbol table",
+      "Executes instructions",
+      "Links object files"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Dynamic run-time loading allows:",
+    "o": [
+      "Programs to run only at fixed memory locations",
+      "Address binding during compilation",
+      "Memory references resolved at execution time",
+      "Only absolute loading"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Absolute loading requires:",
+    "o": [
+      "Relative addresses",
+      "Fixed memory addresses",
+      "Dynamic linking",
+      "Symbolic relocation"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Relocatable loading uses:",
+    "o": [
+      "Absolute addresses",
+      "Relative addresses",
+      "No addresses",
+      "Hard-coded memory"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Dynamic linking resolves references:",
+    "o": [
+      "Only during compilation",
+      "At runtime or load time",
+      "Before assembly",
+      "In the BIOS"
+    ],
+    "a": 1
+  },
+  {
+    "q": "The main function of a linker is to:",
+    "o": [
+      "Load programs into RAM",
+      "Combine object modules into a load module",
+      "Execute instructions",
+      "Define macros"
+    ],
+    "a": 1
+  },
+  {
+    "q": "The relocation dictionary is used to:",
+    "o": [
+      "Translate mnemonics",
+      "Store macro definitions",
+      "Help adjust addresses during loading",
+      "Control CPU flags"
+    ],
+    "a": 2
+  },
+  {
+    "q": "A macroassembler allows users to:",
+    "o": [
+      "Execute binary code",
+      "Define instruction sequences as macros",
+      "Link libraries",
+      "Load memory dynamically"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Self-modifying code is generally discouraged because:",
+    "o": [
+      "It improves portability",
+      "It reduces code size",
+      "It interferes with efficient code caching",
+      "It speeds up execution"
+    ],
+    "a": 2
+  },
+  {
+    "q": "String instructions in x86 use which registers for source and destination?",
+    "o": [
+      "EAX and EBX",
+      "ECX and EDX",
+      "ESI and EDI",
+      "ESP and EBP"
+    ],
+    "a": 2
+  },
+  {
+    "q": "The CLD instruction:",
+    "o": [
+      "Sets the DF flag",
+      "Clears the DF flag",
+      "Sets the ZF flag",
+      "Clears the CF flag"
+    ],
+    "a": 1
+  },
+  {
+    "q": "A one-pass assembler handles forward references by:",
+    "o": [
+      "Ignoring them",
+      "Resolving them immediately",
+      "Using a forward reference list",
+      "Reassembling twice"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Which of the following best describes user-visible registers?",
+    "o": [
+      "Registers used only by the operating system",
+      "Registers referenced by machine or assembly language programs",
+      "Registers that store only interrupt signals",
+      "Registers hidden from programmers"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Which register contains the address of the next instruction to be fetched?",
+    "o": [
+      "Instruction Register (IR)",
+      "Memory Buffer Register (MBR)",
+      "Program Counter (PC)",
+      "Memory Address Register (MAR)"
+    ],
+    "a": 2
+  },
+  {
+    "q": "What is the main function of the Instruction Register (IR)?",
+    "o": [
+      "Stores the instruction most recently fetched",
+      "Holds the next memory address",
+      "Stores arithmetic results",
+      "Contains condition codes only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following is NOT a type of pipeline hazard?",
+    "o": [
+      "Control hazard",
+      "Resource hazard",
+      "Arithmetic hazard",
+      "Data hazard"
+    ],
+    "a": 2
+  },
+  {
+    "q": "A Read After Write (RAW) hazard occurs when:",
+    "o": [
+      "Two instructions write to the same location simultaneously",
+      "An instruction writes to a location before it is read",
+      "An instruction reads a value before the previous instruction writes it",
+      "Two instructions use different registers"
+    ],
+    "a": 2
+  },
+  {
+    "q": "What is the purpose of a stack pointer register?",
+    "o": [
+      "Points to the top of the stack",
+      "Stores arithmetic results",
+      "Controls interrupts",
+      "Holds branch addresses"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which stage of the instruction cycle handles fetching operands using indirect addressing?",
+    "o": [
+      "Execute cycle",
+      "Fetch cycle",
+      "Indirect cycle",
+      "Interrupt cycle"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Condition codes are primarily used for:",
+    "o": [
+      "Storing memory addresses",
+      "Supporting conditional branch operations",
+      "Increasing cache size",
+      "Reducing register length"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Which of the following is an advantage of instruction pipelining?",
+    "o": [
+      "Reduces memory size",
+      "Eliminates branch instructions",
+      "Increases instruction throughput",
+      "Removes the need for registers"
+    ],
+    "a": 2
+  },
+  {
+    "q": "A control hazard is mainly caused by:",
+    "o": [
+      "Memory conflicts",
+      "Branch instructions",
+      "Register overflow",
+      "ALU malfunction"
+    ],
+    "a": 1
+  },
+  {
+    "q": "What is the purpose of a branch history table?",
+    "o": [
+      "Stores all program instructions permanently",
+      "Stores previous arithmetic results",
+      "Records history of branch instructions for prediction",
+      "Stores interrupt vectors"
+    ],
+    "a": 2
+  },
+  {
+    "q": "In a pipelined processor, a pipeline bubble refers to:",
+    "o": [
+      "A faster instruction execution",
+      "A pipeline stall",
+      "A memory expansion",
+      "An extra register"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Which register holds the address of a memory location during a read or write operation?",
+    "o": [
+      "Program Counter (PC)",
+      "Memory Address Register (MAR)",
+      "Instruction Register (IR)",
+      "Status Register"
+    ],
+    "a": 1
+  },
+  {
+    "q": "The main goal of branch prediction is to:",
+    "o": [
+      "Increase register size",
+      "Reduce pipeline delays caused by branches",
+      "Eliminate interrupts",
+      "Increase memory latency"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Which of the following is a dynamic branch prediction technique?",
+    "o": [
+      "Predict always taken",
+      "Predict never taken",
+      "Branch history table",
+      "Predict by opcode"
+    ],
+    "a": 2
+  },
+  {
+    "q": "If a 5-stage pipeline has no hazards, what is the ideal CPI (Cycles Per Instruction)?",
+    "o": [
+      "0",
+      "5",
+      "1",
+      "2"
+    ],
+    "a": 2
+  },
+  {
+    "q": "If 20% of instructions are branches and 50% of them are mispredicted with a 2-cycle penalty, what is the additional CPI due to misprediction?",
+    "o": [
+      "0.1",
+      "0.2",
+      "0.4",
+      "1.0"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Which of the following best describes a structural hazard?",
+    "o": [
+      "Incorrect branch prediction",
+      "Data dependency between instructions",
+      "Multiple instructions competing for the same hardware resource",
+      "Overflow in arithmetic operation"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Write After Read (WAR) hazard occurs when:",
+    "o": [
+      "An instruction writes before a previous instruction reads",
+      "Two instructions read the same register",
+      "Two instructions write simultaneously",
+      "An instruction reads before it writes"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which technique helps reduce data hazards in pipelining?",
+    "o": [
+      "Instruction forwarding",
+      "Increasing clock speed",
+      "Reducing register size",
+      "Removing branch instructions"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Speedup in pipelining is ideally equal to:",
+    "o": [
+      "Number of pipeline stages",
+      "Clock frequency",
+      "Memory size",
+      "Number of registers"
+    ],
+    "a": 0
+  },
+  {
+    "q": "If a non-pipelined processor takes 20ns per instruction and a 5-stage pipeline runs at 5ns per stage, what is the approximate speedup (ignoring hazards)?",
+    "o": [
+      "2",
+      "4",
+      "5",
+      "10"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Which register is typically used to store condition flags such as Zero, Carry, and Overflow?",
+    "o": [
+      "Program Counter",
+      "Stack Pointer",
+      "Status Register",
+      "Memory Address Register"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Which hazard type cannot be solved by forwarding alone?",
+    "o": [
+      "RAW hazard with load instruction",
+      "Structural hazard",
+      "WAR hazard",
+      "WAW hazard"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Delayed branching attempts to:",
+    "o": [
+      "Eliminate data hazards",
+      "Fill branch delay slots with useful instructions",
+      "Increase register count",
+      "Reduce clock frequency"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Superscalar processors improve performance mainly by:",
+    "o": [
+      "Increasing memory size",
+      "Executing multiple instructions per clock cycle",
+      "Reducing instruction length",
+      "Eliminating pipelines"
+    ],
+    "a": 1
+  },
+  {
+    "q": "Which of the following improves branch prediction accuracy over time?",
+    "o": [
+      "Static prediction",
+      "Dynamic prediction",
+      "Reducing pipeline stages",
+      "Using fewer registers"
+    ],
+    "a": 1
+  },
+  {
+    "q": "In a pipeline, a stall increases:",
+    "o": [
+      "Throughput",
+      "Instruction size",
+      "Effective CPI",
+      "Clock frequency"
+    ],
+    "a": 2
+  },
+  {
+    "q": "The primary advantage of register renaming is to eliminate:",
+    "o": [
+      "RAW hazards",
+      "Control hazards",
+      "WAR and WAW hazards",
+      "Structural hazards"
+    ],
+    "a": 2
+  },
+  {
+    "q": "Out-of-order execution mainly helps to:",
+    "o": [
+      "Reduce clock speed",
+      "Avoid pipeline stalls due to dependencies",
+      "Eliminate branch instructions",
+      "Increase instruction length"
+    ],
+    "a": 1
+  },
+  {
+    "q": "What is the main function of the transducer in an I/O system?",
+    "o": [
+      "Convert electrical signals to other forms of energy and vice versa",
+      "Store data temporarily between the processor and memory",
+      "Determine the priority of interrupts",
+      "Decode commands from the processor"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following is NOT a typical function of an I/O module?",
+    "o": [
+      "Control and timing",
+      "Data buffering",
+      "Error detection",
+      "Arithmetic calculations"
+    ],
+    "a": 3
+  },
+  {
+    "q": "With programmed I/O, the processor must:",
+    "o": [
+      "Wait until the I/O operation completes and poll the status",
+      "Perform I/O using direct memory access",
+      "Receive interrupts from the I/O module",
+      "Bypass the I/O module entirely"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In memory-mapped I/O, the processor accesses I/O devices:",
+    "o": [
+      "Using the same instructions as memory access",
+      "Using special I/O instructions only",
+      "Only through DMA",
+      "Directly without an I/O module"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which I/O technique allows the processor to continue execution while waiting for I/O?",
+    "o": [
+      "Programmed I/O",
+      "Interrupt-driven I/O",
+      "Memory-mapped I/O",
+      "Isolated I/O"
+    ],
+    "a": 1
+  },
+  {
+    "q": "In interrupt-driven I/O, what is the first action of the processor when an interrupt occurs?",
+    "o": [
+      "Save the program counter and status word on the stack",
+      "Immediately read data from the I/O module",
+      "Reset the I/O device",
+      "Poll all I/O modules for status"
+    ],
+    "a": 0
+  },
+  {
+    "q": "The Intel 8255A has how many 8-bit I/O ports?",
+    "o": [
+      "Three (A, B, C)",
+      "Two (A, B)",
+      "Four (A, B, C, D)",
+      "One (A)"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which control lines must be active to write data to the 8255A?",
+    "o": [
+      "CS = 0 and WR = 0",
+      "CS = 1 and WR = 0",
+      "CS = 0 and RD = 0",
+      "RESET = 1"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which statement best describes the advantage of interrupt-driven I/O over programmed I/O?",
+    "o": [
+      "Eliminates needless waiting by allowing the processor to perform other tasks",
+      "Uses more memory address space",
+      "Allows direct I/O to memory without the processor",
+      "Reduces the number of I/O modules needed"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In a daisy-chain interrupt system, how is the interrupting device identified?",
+    "o": [
+      "By passing the interrupt acknowledge signal through the modules until the requesting module responds",
+      "By software polling all I/O modules sequentially",
+      "By using separate interrupt lines for each device",
+      "By memory-mapped I/O addresses"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the role of a buffer in an I/O module?",
+    "o": [
+      "Temporarily hold data to match transfer rates between devices and processor/memory",
+      "Store the program counter",
+      "Determine the interrupt priority",
+      "Generate control signals for the processor"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following is true for isolated I/O?",
+    "o": [
+      "I/O devices are accessed only by special I/O instructions",
+      "I/O devices share the same address space as memory",
+      "All I/O devices can be accessed directly by the processor without commands",
+      "Memory cannot coexist with I/O devices"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of these is a typical status signal from an I/O module to the processor?",
+    "o": [
+      "READY",
+      "PA0",
+      "D7",
+      "RESET"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the primary disadvantage of programmed I/O?",
+    "o": [
+      "Processor wastes time waiting and polling the I/O module",
+      "I/O modules cannot perform error detection",
+      "Interrupts cannot be generated",
+      "Memory-mapped I/O cannot be used"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the primary function of the Intel 82C59A interrupt controller?",
+    "o": [
+      "Manage interrupts by accepting requests, prioritizing them, and signaling the processor",
+      "Directly transfer data between memory and I/O devices",
+      "Decode I/O commands from the processor",
+      "Generate clock signals for I/O modules"
+    ],
+    "a": 0
+  },
+  {
+    "q": "How many I/O modules can a single 82C59A handle directly?",
+    "o": [
+      "Eight",
+      "Four",
+      "Sixteen",
+      "Sixty-four"
+    ],
+    "a": 0
+  },
+  {
+    "q": "When more than eight I/O modules need control, how is the 82C59A configured?",
+    "o": [
+      "Cascade arrangement to handle up to 64 modules",
+      "Multiple daisy chains in parallel",
+      "Direct memory-mapped addressing",
+      "Use multiple processor cores"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In a vectored interrupt system, the processor identifies the interrupting device using:",
+    "o": [
+      "A vector provided by the I/O module on the data bus",
+      "Software polling of all modules",
+      "Checking the READY signal from each device",
+      "The PSW of the processor"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following is a programmable priority mode of the 82C59A?",
+    "o": [
+      "Fully nested priority",
+      "Round-robin DMA",
+      "Memory-mapped priority",
+      "Direct I/O priority"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In rotating priority mode of the 82C59A, which device receives the lowest priority after being serviced?",
+    "o": [
+      "The device just serviced",
+      "The device with the highest vector",
+      "The device with the lowest address",
+      "All devices share equal priority permanently"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the purpose of the special mask mode in the 82C59A?",
+    "o": [
+      "To allow the processor to inhibit interrupts from specific devices",
+      "To enable direct memory access",
+      "To rotate the priority of all interrupts",
+      "To bypass the interrupt acknowledge signal"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which two lines connect the 82C59A to the processor for signaling and acknowledging interrupts?",
+    "o": [
+      "INTR (Interrupt Request) and INTA (Interrupt Acknowledge)",
+      "RD and WR",
+      "D0–D7",
+      "CS and RESET"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In a daisy-chain configuration for interrupts, priority is determined by:",
+    "o": [
+      "The order of modules in the chain",
+      "The order of software polling",
+      "The memory address of the I/O module",
+      "The type of data being transferred"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which is an advantage of using vectored interrupts over software polling?",
+    "o": [
+      "Reduces processor overhead by directly providing the interrupting device’s identifier",
+      "Eliminates the need for an I/O module",
+      "Allows memory-mapped I/O to work faster",
+      "Prevents the need for data buffers"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What role does the 82C59A play after the processor acknowledges an interrupt?",
+    "o": [
+      "Places the vector on the data bus for the processor to identify the device",
+      "Transfers data directly from the device to memory",
+      "Generates the control word for the processor",
+      "Resets the processor status word"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of these is true about interrupt priorities in multiple lines or daisy-chain systems?",
+    "o": [
+      "Priority is determined by either line number or module order",
+      "All modules have equal priority always",
+      "The processor assigns priority dynamically during each cycle",
+      "Interrupts are ignored if multiple lines are active"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Bus arbitration in interrupt handling ensures:",
+    "o": [
+      "Only one module can raise the interrupt request line at a time",
+      "All modules raise interrupts simultaneously",
+      "The processor ignores low-priority devices",
+      "Data is transferred without the processor"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which technique allows the I/O module to raise an interrupt after gaining bus control?",
+    "o": [
+      "Bus arbitration (vectored interrupts)",
+      "Software polling",
+      "Memory-mapped I/O",
+      "Programmed I/O"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is a major drawback of programmed and interrupt-driven I/O?",
+    "o": [
+      "Both methods tie up the processor during data transfer and limit I/O transfer rates",
+      "They require additional hardware modules",
+      "They bypass memory and access cache directly",
+      "They eliminate processor involvement completely"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which statement describes the main function of DMA?",
+    "o": [
+      "It transfers data between I/O devices and memory without processor intervention",
+      "It directly executes CPU instructions",
+      "It handles cache coherency in multicore systems",
+      "It only manages low-speed peripheral devices"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which information does the processor provide to a DMA module when requesting a transfer?",
+    "o": [
+      "I. Read or write operation\nII. I/O device address\nIII. Starting memory location\nIV. Number of words to transfer",
+      "I. CPU registers\nII. Cache line information",
+      "I. Ethernet packet headers\nII. Protocol information",
+      "I. Only the I/O device type"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is cycle stealing in DMA?",
+    "o": [
+      "The DMA module temporarily suspends the processor to use the system bus",
+      "The processor steals cycles from the DMA module",
+      "It is a method of increasing processor speed",
+      "It bypasses the memory controller entirely"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What limitation does the Intel 8237A DMA controller have?",
+    "o": [
+      "It cannot transfer data directly between two I/O ports or two memory locations without an intermediate register",
+      "It can only handle one DMA channel at a time",
+      "It does not support read operations",
+      "It cannot use the system bus"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which statement about Direct Cache Access (DCA) is correct?",
+    "o": [
+      "It allows DMA or NIC to access last-level cache directly, avoiding main memory for faster transfers",
+      "It bypasses the cache and writes directly to main memory only",
+      "It is only used for storage device transfers, not network I/O",
+      "It ensures all writes go through write-through caching"
+    ],
+    "a": 0
+  },
+  {
+    "q": "For incoming network traffic, what is the role of DDIO?",
+    "o": [
+      "It deposits packet data directly into last-level cache, reducing main memory access and increasing efficiency",
+      "It writes all incoming data into main memory before processing",
+      "It bypasses both cache and memory to send data directly to the processor",
+      "It only handles error detection for Ethernet frames"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which type of I/O channel handles multiple low-speed devices simultaneously?",
+    "o": [
+      "Multiplexor channel",
+      "Selector channel",
+      "DMA-only channel",
+      "PCIe channel"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which external interface standard allows hot plugging and automatic device configuration?",
+    "o": [
+      "FireWire (IEEE 1394)",
+      "SATA",
+      "PCI Express",
+      "Ethernet"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which I/O architecture feature in IBM z13 relieves main processors from I/O operations?",
+    "o": [
+      "Dedicated System Assist Processors (SAPs) in the channel subsystem",
+      "DMA channels in the CPU",
+      "Direct Data I/O in L1 cache",
+      "Ethernet adapters on the main bus"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the main purpose of cache memory?",
+    "o": [
+      "To combine high-speed memory access with large memory size of slower memory",
+      "To replace main memory completely",
+      "To store only CPU registers",
+      "To handle I/O devices exclusively"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which phenomenon explains why fetching a block into cache benefits future memory references?",
+    "o": [
+      "Locality of reference",
+      "Cache coherency",
+      "Bus contention",
+      "Virtual memory"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In a cache system, what is a block?",
+    "o": [
+      "The minimum unit of transfer between cache and main memory",
+      "A line in the cache controller",
+      "A single byte in CPU registers",
+      "The address of main memory"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which term refers to the portion of a cache line used for addressing purposes?",
+    "o": [
+      "Tag",
+      "Frame",
+      "Line size",
+      "Offset"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which cache level is typically the smallest and fastest?",
+    "o": [
+      "L1 cache",
+      "L2 cache",
+      "L3 cache",
+      "Main memory"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the critical word first technique in cache design?",
+    "o": [
+      "Fetching the requested word first from memory on a cache miss",
+      "Fetching the entire cache line before delivering any word",
+      "Ignoring cache for sequential accesses",
+      "Only writing back modified words"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which mapping technique allows a memory block to be loaded into any line of the cache?",
+    "o": [
+      "Fully associative mapping",
+      "Direct mapping",
+      "Set-associative mapping",
+      "Random mapping"
+    ],
+    "a": 0
+  },
+  {
+    "q": "How is a block assigned to a line in direct-mapped cache?",
+    "o": [
+      "i = j modulo m, where i is cache line and j is memory block number",
+      "By random selection",
+      "Via fully associative search",
+      "Through write-back policy"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which disadvantage is associated with direct-mapped cache?",
+    "o": [
+      "Thrashing when two frequently used blocks map to the same line",
+      "Excessive hardware complexity",
+      "Slower than main memory",
+      "Cannot use write-back policy"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In set-associative mapping, how many lines are in each set?",
+    "o": [
+      "k lines per set",
+      "1 line per set",
+      "All lines in the cache",
+      "2 × number of sets"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which statement about content-addressable memory (CAM) is true?",
+    "o": [
+      "It searches all memory locations in parallel for a match",
+      "It stores only logical addresses",
+      "It is cheaper than SRAM",
+      "It cannot be used in associative caches"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which replacement algorithm uses the line that has not been referenced for the longest time?",
+    "o": [
+      "Least Recently Used (LRU)",
+      "First-In-First-Out (FIFO)",
+      "Least Frequently Used (LFU)",
+      "Random"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In write-back cache, when is main memory updated?",
+    "o": [
+      "Only when a dirty line is replaced",
+      "On every write operation",
+      "Only on cache misses",
+      "At the start of execution"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which write policy generates more main memory traffic?",
+    "o": [
+      "Write-through",
+      "Write-back",
+      "Write-allocate",
+      "No-write-allocate"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which cache organization uses multiple cache levels, typically L1, L2, and L3?",
+    "o": [
+      "Multilevel cache",
+      "Direct-mapped cache",
+      "Fully associative cache",
+      "Victim cache"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following improves set-associative cache performance for LRU?",
+    "o": [
+      "Way prediction",
+      "Increasing block size indefinitely",
+      "Disabling cache",
+      "Using random replacement only"
+    ],
+    "a": 0
+  },
+  {
+    "q": "For a two-way set-associative cache, how is the correct line chosen on replacement?",
+    "o": [
+      "Using the USE bit to pick the line not recently used",
+      "By random selection",
+      "By always picking the first line",
+      "By calculating the tag of both lines"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which cache mapping technique is a compromise between direct and fully associative?",
+    "o": [
+      "Set-associative mapping",
+      "Random mapping",
+      "Direct mapping",
+      "Fully associative mapping"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which factor does NOT directly affect cache hit ratio?",
+    "o": [
+      "CPU clock multiplier",
+      "Cache line size",
+      "Cache size",
+      "Mapping method"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which line size is considered typical for HPC applications?",
+    "o": [
+      "64–128 bytes",
+      "4 bytes",
+      "1 KB",
+      "2 bytes"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Why is a physical cache slower than a logical cache?",
+    "o": [
+      "Address translation by MMU adds delay",
+      "Because physical cache uses more expensive RAM",
+      "It cannot be multilevel",
+      "It only stores instructions"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the main problem with multiple processors having local caches?",
+    "o": [
+      "Cache coherency must be maintained",
+      "Memory is slower than registers",
+      "Write-back is impossible",
+      "Direct mapping fails"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which method can ensure cache coherency?",
+    "o": [
+      "Bus watching with write-through",
+      "Increasing line size",
+      "Fully associative mapping",
+      "Random replacement"
+    ],
+    "a": 0
+  },
+  {
+    "q": "In write-allocate policy, what happens on a write miss?",
+    "o": [
+      "The block is fetched into cache and then updated",
+      "Only main memory is updated",
+      "The miss is ignored",
+      "Cache is invalidated entirely"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which cache type is typically placed on the processor chip?",
+    "o": [
+      "On-chip L1 cache",
+      "Off-chip L3 cache",
+      "Main memory cache",
+      "Victim cache"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is a victim cache used for?",
+    "o": [
+      "Storing recently evicted blocks to reduce conflict misses",
+      "Storing all L1 cache blocks",
+      "Replacing L2 cache entirely",
+      "Mapping physical addresses directly"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which is the smallest unit of memory addressed within a block?",
+    "o": [
+      "Word",
+      "Line",
+      "Set",
+      "Tag"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which statement is true about multilevel cache performance?",
+    "o": [
+      "L2 cache has little effect until it is larger than L1",
+      "L2 cache always doubles hit ratio",
+      "Adding L3 always worsens performance",
+      "L1 cache cannot benefit from L2 hits"
+    ],
+    "a": 0
+  },
+  {
+    "q": "For a direct-mapped cache, which field in the memory address is used to index the cache?",
+    "o": [
+      "Line number",
+      "Tag field",
+      "Offset",
+      "Word field"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following is NOT a cache replacement algorithm?",
+    "o": [
+      "Direct mapping",
+      "LRU",
+      "FIFO",
+      "LFU"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the main disadvantage of fully associative cache?",
+    "o": [
+      "Complex circuitry needed to compare all tags in parallel",
+      "Cannot use LRU",
+      "Slower than DRAM",
+      "Requires direct mapping"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which effect can reduce cache performance when block size is too large?",
+    "o": [
+      "Overwriting useful blocks too quickly",
+      "Improved locality",
+      "Higher LRU efficiency",
+      "Better way prediction"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which design element refers to the number of data bytes in a cache line?",
+    "o": [
+      "Line size",
+      "Cache size",
+      "Tag size",
+      "Set number"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which factor determines the number of lines in a set for k-way set-associative cache?",
+    "o": [
+      "k",
+      "v",
+      "s",
+      "w"
+    ],
+    "a": 0
+  },
+  {
+    "q": "How does no write-allocate work with write-through caches?",
+    "o": [
+      "Writes go directly to main memory without loading block into cache",
+      "Writes go to cache and memory simultaneously",
+      "Cache is updated but memory is ignored",
+      "Writes are delayed until eviction"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which of the following affects the size of the tag in a cache line?",
+    "o": [
+      "Cache mapping method",
+      "CPU clock speed",
+      "Bus width",
+      "I/O device type"
+    ],
+    "a": 0
+  },
+  {
+    "q": "For a two-way set-associative cache, which parameter identifies the set?",
+    "o": [
+      "Set number",
+      "Line number",
+      "Tag",
+      "Offset"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which type of cache access is faster?",
+    "o": [
+      "On-chip L1 cache",
+      "Off-chip L2 cache",
+      "Main memory",
+      "DRAM via bus"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which is a disadvantage of write-back caches compared to write-through?",
+    "o": [
+      "Main memory may become stale",
+      "Requires more memory traffic",
+      "Slower cache hits",
+      "Cannot implement LRU"
+    ],
+    "a": 0
+  },
+  {
+    "q": "What is the purpose of the USE bit in a two-way set-associative cache?",
+    "o": [
+      "Track which line was recently accessed for LRU replacement",
+      "Track which word in a line is dirty",
+      "Index the cache",
+      "Select the set number"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which cache design element is used to reduce the time penalty of comparing tags in set-associative cache?",
+    "o": [
+      "Way prediction",
+      "Increasing line size",
+      "Larger cache only",
+      "Random replacement"
+    ],
+    "a": 0
+  },
+  {
+    "q": "Which cache type is used between L1 and main memory to reduce conflict misses?",
+    "o": [
+      "Victim cache",
+      "L3 cache",
+      "Fully associative cache",
+      "Direct-mapped cache"
+    ],
+    "a": 0
+  }
+
+
+
+
+
+
+
+
+
+
+
+  /* ----------- CONTINUES ---------- */
+];
+
+let questions = [];
+let userAnswers = {};
+let submittedAnswers = {};
+let currentIndex = 0;
+let timerInterval;
+let timeLeft = 0;
+
+// Shuffle
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+// Start Quiz
+function startQuiz(){
+  const count = parseInt(document.getElementById("numQuestions").value);
+  const minutes = parseInt(document.getElementById("timeLimit").value);
+  if(!count || !minutes){ alert("Please set number of questions and time."); return; }
+
+  questions = shuffle([...questionsOriginal]).slice(0,count);
+  userAnswers = {};
+  submittedAnswers = {};
+  currentIndex = 0;
+  timeLeft = minutes*60;
+
+  showQuestion();
+  startTimer();
+}
+
+// Timer
+function startTimer(){
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    let m=Math.floor(timeLeft/60), s=timeLeft%60;
+    document.getElementById("timer").innerText = `Time Left: ${m}:${s.toString().padStart(2,'0')}`;
+    if(timeLeft <=0){
+      clearInterval(timerInterval);
+      alert("Time up! Submitting all answers...");
+      submitAllAnswers();
+    }
+    timeLeft--;
+  },1000);
+}
+
+// Show Question
+function showQuestion(){
+  const q = questions[currentIndex];
+  const container = document.getElementById("questionContainer");
+
+  container.innerHTML = `
+    <div class="question-box">
+      <p><b>${currentIndex+1}. ${q.q}</b></p>
+      ${q.table ? q.table : ''}
+      ${q.o.map((opt,i)=>`
+        <label>
+          <input type="radio" name="q${currentIndex}" value="${i}" 
+            ${userAnswers[currentIndex]===i ? "checked" : ""}
+            ${submittedAnswers[currentIndex] !== undefined ? "disabled" : ""}>
+          ${opt}
+        </label><br>
+      `).join('')}
+      <div id="feedback${currentIndex}"></div>
+    </div>
+  `;
+
+  document.querySelectorAll(`input[name="q${currentIndex}"]`).forEach(r=>{
+    r.addEventListener("change", function(){ 
+      userAnswers[currentIndex] = parseInt(this.value); 
+    });
+  });
+}
+
+// Navigation
+function nextQuestion(){ if(currentIndex < questions.length-1){ currentIndex++; showQuestion(); } }
+function prevQuestion(){ if(currentIndex >0){ currentIndex--; showQuestion(); } }
+
+// Submit Current Question
+function submitCurrentAnswer(){
+  if(userAnswers[currentIndex] === undefined){
+    alert("Please select an answer before submitting!");
+    return;
+  }
+  submittedAnswers[currentIndex] = userAnswers[currentIndex];
+
+  // Disable radio buttons for this question
+  document.querySelectorAll(`input[name="q${currentIndex}"]`).forEach(r => r.disabled = true);
+
+  const fb = document.getElementById(`feedback${currentIndex}`);
+  const correct = submittedAnswers[currentIndex] === questions[currentIndex].a;
+  fb.innerHTML = correct ? "Correct!" : `Wrong! Correct answer: ${questions[currentIndex].o[questions[currentIndex].a]}`;
+  fb.className = correct ? "correct-answer" : "incorrect-answer";
+}
+
+// Submit All Answers (on timer end)
+function submitAllAnswers(){
+  let score = 0, details="";
+  for(let i=0;i<questions.length;i++){
+    const userAnswer = submittedAnswers[i] ?? userAnswers[i];
+    if(userAnswer === undefined){
+      details += `<p><b>Question ${i+1} not answered.</b></p>`;
+      continue;
+    }
+    const correct = userAnswer === questions[i].a;
+    if(correct) score++;
+
+    // Disable all radios for this question
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(r => r.disabled = true);
+
+    details += `
+      <p><b>${i+1}. ${questions[i].q}</b><br>
+        ${questions[i].table ? questions[i].table : ''}
+        <span class="${correct ? 'correct-answer':'incorrect-answer'}">
+          Your answer: ${questions[i].o[userAnswer]}
+        </span><br>
+        <span class="correct-answer">Correct answer: ${questions[i].o[questions[i].a]}</span>
+      </p><hr>
+    `;
+  }
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").innerHTML = `<h2>Your Score: ${score} / ${questions.length}</h2>${details}`;
+  clearInterval(timerInterval);
+}
+</script>
+
+</body>
+</html>
